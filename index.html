@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="theme-color" content="#006b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="حاسبة المعدل الجامعي الجزائري - حساب المعدل الفصلي مع تفصيل الامتحان والتطبيق TD/TP">
+<meta name="keywords" content="حاسبة المعدل, جامعة جزائرية, معدل جامعي, حساب النقاط, td tp">
+<meta name="author" content="طالب جزائري">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2103/2103645.png">
+<title>حاسبة المعدل الجامعي الجزائري</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --green: #006b35;
+    --green2: #00954a;
+    --green-light: #e8f5ee;
+    --red: #c0392b;
+    --gold: #d4a017;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --text: #1a202c;
+    --muted: #64748b;
+  }
+  body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px; }
+  .container { max-width: 740px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #006b35 0%, #009548 100%);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 18px rgba(0,107,53,0.25);
+  }
+  .flag { font-size: 2rem; flex-shrink: 0; }
+  header h1 { font-size: 1.3rem; font-weight: 900; color: #fff; }
+  header p { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
+
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+  .subject-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+
+  .card-main {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 10px 14px;
+    align-items: center;
+  }
+
+  .card-main input[type=text] { width: 100%; }
+  .card-main input[type=number] { width: 100%; text-align: center; }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus { border-color: var(--green2); box-shadow: 0 0 0 2px rgba(0,149,74,0.12); }
+  input[readonly] { background: var(--green-light); color: var(--green); font-weight: 700; cursor: default; }
+
+  .toggle-tp-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-family: 'Cairo', sans-serif;
+    padding: 6px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .toggle-tp-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+  .del-btn {
+    background: transparent; border: none; color: #ccc;
+    font-size: 1rem; cursor: pointer; padding: 5px 7px;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .del-btn:hover { color: var(--red); background: rgba(192,57,43,0.08); }
+
+  .tp-row {
+    display: none;
+    background: var(--blue-light);
+    border-top: 1px dashed #bfdbfe;
+    padding: 10px 14px;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tp-row.show { display: flex; }
+
+  .tp-row label { font-size: 0.78rem; color: var(--blue); font-weight: 700; white-space: nowrap; }
+
+  .tp-field { display: flex; align-items: center; gap: 6px; }
+  .tp-field input { width: 80px; }
+
+  .tp-separator { color: #94a3b8; font-size: 0.8rem; padding: 0 4px; }
+
+  .weight-info { font-size: 0.76rem; color: var(--muted); margin-right: auto; }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 0 14px 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .col-headers span { text-align: center; }
+  .col-headers span:first-child { text-align: right; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  .btn {
+    padding: 9px 20px; border-radius: 9px; border: none;
+    font-family: 'Cairo', sans-serif; font-size: 0.87rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: #005229; }
+  .btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-outline:hover { background: var(--green-light); }
+  .btn-clear { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  .result-card {
+    background: var(--surface);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,107,53,0.15);
+  }
+  .result-card.show { display: block; }
+
+  .result-top {
+    padding: 22px 24px;
+    text-align: center;
+    color: #fff;
+    transition: background 0.4s;
+  }
+  .res-label { font-size: 0.78rem; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .gpa-big { font-size: 3.6rem; font-weight: 900; line-height: 1; }
+  .out-of { font-size: 0.85rem; opacity: 0.7; }
+  .mention-badge {
+    display: inline-block; margin-top: 10px;
+    padding: 5px 20px; border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    font-weight: 700; font-size: 0.95rem;
+  }
+
+  .result-stats {
+    display: flex; justify-content: space-around;
+    padding: 16px 12px; flex-wrap: wrap; gap: 10px;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+  .stat-lbl { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+
+  .mention-table {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .mt-title { padding: 9px 14px; font-size: 0.78rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); background: #fafafa; }
+  .mt-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--border); font-size: 0.81rem; }
+  .mt-row:last-child { border-bottom: none; }
+  .mt-left { display: flex; align-items: center; gap: 8px; }
+  .mt-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .mt-range { color: var(--muted); font-size: 0.77rem; }
+  
+  @media (max-width: 560px) {
+    .card-main { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; padding: 8px 10px; }
+    .col-headers { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; }
+    .toggle-tp-btn { font-size: 0.65rem; padding: 4px 6px; }
+    .tp-field input { width: 65px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="flag">🇩🇿</div>
+    <div>
+      <h1>حاسبة المعدل الجامعي الجزائري</h1>
+      <p>نقطة على 20 — بإمكانية تفصيل نقطة الامتحان والتطبيق (TD/TP)</p>
+    </div>
+  </header>
+
+  <div class="col-headers">
+    <span>المادة / الوحدة</span>
+    <span>النقطة /20</span>
+    <span>المعامل</span>
+    <span style="font-size:0.72rem">تطبيق؟</span>
+    <span></span>
+  </div>
+
+  <div id="rows-container"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="addRow()">＋ إضافة مادة</button>
+    <button class="btn btn-outline" onclick="calculate()">حساب المعدل</button>
+    <button class="btn btn-clear" onclick="clearAll()">مسح الكل</button>
+    <button class="btn btn-clear" onclick="shareResult()" style="border-color:#2563eb; color:#2563eb;">📤 مشاركة النتيجة</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-top" id="result-top">
+      <div class="res-label">المعدل العام</div>
+      <div class="gpa-big" id="gpa-display">—</div>
+      <div class="out-of">من 20</div>
+      <span class="mention-badge" id="mention-badge">—</span>
+    </div>
+    <div class="result-stats">
+      <div class="stat"><div class="stat-val" id="stat-coeff">—</div><div class="stat-lbl">مجموع المعاملات</div></div>
+      <div class="stat"><div class="stat-val" id="stat-pts">—</div><div class="stat-lbl">مجموع النقاط المرجّحة</div></div>
+      <div class="stat"><div class="stat-val" id="stat-count">—</div><div class="stat-lbl">عدد المواد</div></div>
+      <div class="stat"><div class="stat-val" id="stat-status">—</div><div class="stat-lbl">النتيجة</div></div>
+    </div>
+  </div>
+
+  <div class="mention-table">
+    <div class="mt-title">التقديرات في الجامعة الجزائرية</div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#006b35"></div><span>ممتاز</span></div><span class="mt-range">16 — 20</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#2d9e5c"></div><span>جيد جداً</span></div><span class="mt-range">14 — 15.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#d4a017"></div><span>جيد</span></div><span class="mt-range">12 — 13.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#e07b2a"></div><span>مقبول</span></div><span class="mt-range">10 — 11.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#c0392b"></div><span>ضعيف / راسب</span></div><span class="mt-range">0 — 9.99</span></div>
+  </div>
+
+</div>
+
+<script>
+let rowId = 0;
+const DEFAULT_EXAM_W = 0.67;
+const DEFAULT_TP_W   = 0.33;
+
+function addRow(name='', note='', coeff=2, hasTP=false, examNote='', tpNote='', examW=DEFAULT_EXAM_W, tpW=DEFAULT_TP_W) {
+  const id = rowId++;
+  const container = document.getElementById('rows-container');
+  const card = document.createElement('div');
+  card.className = 'subject-card';
+  card.id = 'card-' + id;
+
+  card.innerHTML = `
+    <div class="card-main">
+      <input type="text" placeholder="مثال: رياضيات 1" value="${name.replace(/"/g, '&quot;')}">
+      <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${note}" class="note-input">
+      <input type="number" min="1" max="10" value="${coeff}" class="coeff-input">
+      <button class="toggle-tp-btn ${hasTP?'active':''}" onclick="toggleTP(${id})" title="إضافة نقطة التطبيق">
+        ${hasTP ? '📋 تطبيق' : '+ تطبيق'}
+      </button>
+      <button class="del-btn" onclick="deleteRow(${id})">✕</button>
+    </div>
+    <div class="tp-row ${hasTP?'show':''}" id="tp-${id}">
+      <label>تفصيل النقطة:</label>
+      <div class="tp-field">
+        <label style="color:#1d4ed8;font-size:0.77rem">امتحان</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${examNote}" class="exam-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${examW}" class="exam-w" style="width:58px">
+      </div>
+      <span class="tp-separator">+</span>
+      <div class="tp-field">
+        <label style="color:#0891b2;font-size:0.77rem">تطبيق (TD/TP)</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${tpNote}" class="tp-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${tpW}" class="tp-w" style="width:58px">
+      </div>
+      <span class="weight-info">المجموع = 1</span>
+    </div>
+  `;
+
+  const noteInput = card.querySelector('.note-input');
+  const examNoteInput = card.querySelector('.exam-note');
+  const tpNoteInput   = card.querySelector('.tp-note');
+  const examWInput    = card.querySelector('.exam-w');
+  const tpWInput      = card.querySelector('.tp-w');
+
+  function syncNote() {
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    const ew = parseFloat(examWInput?.value) || 0;
+    const tw = parseFloat(tpWInput?.value) || 0;
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+      noteInput.style.background = '#e8f5ee';
+    }
+  }
+
+  if (examNoteInput && tpNoteInput) {
+    examNoteInput.addEventListener('input', syncNote);
+    tpNoteInput.addEventListener('input', syncNote);
+    examWInput.addEventListener('input', syncNote);
+    tpWInput.addEventListener('input', syncNote);
+  }
+
+  if (hasTP) {
+    noteInput.setAttribute('readonly', true);
+    if (examNote || tpNote) syncNote();
+  }
+
+  container.appendChild(card);
+  saveToLocalStorage();
+}
+
+function toggleTP(id) {
+  const card  = document.getElementById('card-' + id);
+  if(!card) return;
+  const tpRow = document.getElementById('tp-' + id);
+  const btn   = card.querySelector('.toggle-tp-btn');
+  const noteInput = card.querySelector('.note-input');
+  const isOpen = tpRow.classList.contains('show');
+
+  if (isOpen) {
+    tpRow.classList.remove('show');
+    btn.classList.remove('active');
+    btn.textContent = '+ تطبيق';
+    noteInput.removeAttribute('readonly');
+    noteInput.style.background = '';
+  } else {
+    tpRow.classList.add('show');
+    btn.classList.add('active');
+    btn.textContent = '📋 تطبيق';
+    noteInput.setAttribute('readonly', true);
+    noteInput.style.background = '#e8f5ee';
+    const examNoteInput = card.querySelector('.exam-note');
+    const tpNoteInput   = card.querySelector('.tp-note');
+    const examWInput    = card.querySelector('.exam-w');
+    const tpWInput      = card.querySelector('.tp-w');
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      const ew = parseFloat(examWInput?.value) || DEFAULT_EXAM_W;
+      const tw = parseFloat(tpWInput?.value)   || DEFAULT_TP_W;
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+    }
+  }
+  saveToLocalStorage();
+}
+
+function deleteRow(id) {
+  const el = document.getElementById('card-' + id);
+  if (el) el.remove();
+  saveToLocalStorage();
+}
+
+function clearAll() {
+  document.getElementById('rows-container').innerHTML = '';
+  document.getElementById('result-card').classList.remove('show');
+  rowId = 0;
+  addRow('رياضيات', '13.5', 3, false);
+  addRow('فيزياء', '11', 2, false);
+  addRow('برمجة', '', 3, true, '14', '12', 0.7, 0.3);
+  saveToLocalStorage();
+}
+
+function getMention(avg) {
+  if (avg >= 16) return ['ممتاز',       '#006b35'];
+  if (avg >= 14) return ['جيد جداً',    '#2d9e5c'];
+  if (avg >= 12) return ['جيد',         '#d4a017'];
+  if (avg >= 10) return ['مقبول',       '#e07b2a'];
+  return              ['ضعيف / راسب',  '#c0392b'];
+}
+
+function calculate() {
+  const cards = document.querySelectorAll('.subject-card');
+  if (!cards.length) { alert('الرجاء إضافة مادة واحدة على الأقل'); return; }
+
+  let totalW = 0, totalCoeff = 0, count = 0;
+
+  for (const card of cards) {
+    const noteVal  = parseFloat(card.querySelector('.note-input').value);
+    const coeffVal = parseFloat(card.querySelector('.coeff-input').value);
+    if (isNaN(noteVal) || isNaN(coeffVal)) continue;
+    if (noteVal < 0 || noteVal > 20) { alert('تأكد أن النقاط بين 0 و 20'); return; }
+    totalW     += noteVal * coeffVal;
+    totalCoeff += coeffVal;
+    count++;
+  }
+
+  if (totalCoeff === 0) { alert('الرجاء إدخال النقاط والمعاملات'); return; }
+
+  const avg = totalW / totalCoeff;
+  const [mention, color] = getMention(avg);
+  const passed = avg >= 10;
+
+  document.getElementById('gpa-display').textContent   = avg.toFixed(2);
+  document.getElementById('result-top').style.background = color;
+
+  const badge = document.getElementById('mention-badge');
+  badge.textContent = mention;
+
+  document.getElementById('stat-coeff').textContent  = totalCoeff;
+  document.getElementById('stat-pts').textContent    = totalW.toFixed(2);
+  document.getElementById('stat-count').textContent  = count;
+
+  const statusEl = document.getElementById('stat-status');
+  statusEl.textContent = passed ? '✓ ناجح' : '✗ راسب';
+  statusEl.style.color  = passed ? '#006b35' : '#c0392b';
+
+  document.getElementById('result-card').classList.add('show');
+  saveToLocalStorage();
+}
+
+function shareResult() {
+  const avg = document.getElementById('gpa-display').innerText;
+  const mention = document.getElementById('mention-badge').innerText;
+  if(avg === '—') { alert('الرجاء حساب المعدل أولاً'); return; }
+  const text = `🎓 معدلي الجامعي: ${avg} / 20\n📖 التقدير: ${mention}\n—— حاسبة المعدل الجزائري ——`;
+  if(navigator.share) {
+    navigator.share({ title: 'نتيجتي في الجامعة', text: text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('تم نسخ النتيجة إلى الحافظة 📋');
+  }
+}
+
+function saveToLocalStorage() {
+  const subjects = [];
+  document.querySelectorAll('.subject-card').forEach(card => {
+    const hasTP = card.querySelector('.tp-row.show') !== null;
+    const examNote = hasTP ? (card.querySelector('.exam-note')?.value || '') : '';
+    const tpNote = hasTP ? (card.querySelector('.tp-note')?.value || '') : '';
+    const examW = hasTP ? (card.querySelector('.exam-w')?.value || DEFAULT_EXAM_W) : DEFAULT_EXAM_W;
+    const tpW = hasTP ? (card.querySelector('.tp-w')?.value || DEFAULT_TP_W) : DEFAULT_TP_W;
+    subjects.push({
+      name: card.querySelector('.card-main input[type="text"]').value,
+      note: card.querySelector('.note-input').value,
+      coeff: card.querySelector('.coeff-input').value,
+      hasTP: hasTP,
+      examNote: examNote,
+      tpNote: tpNote,
+      examW: examW,
+      tpW: tpW
+    });
+  });
+  localStorage.setItem('universityGradesSubjects', JSON.stringify(subjects));
+}
+
+function loadFromLocalStorage() {
+  const saved = localStorage.getItem('universityGradesSubjects');
+  if(saved && saved.length > 2) {
+    const subjects = JSON.parse(saved);
+    document.getElementById('rows-container').innerHTML = '';
+    rowId = 0;
+    subjects.forEach(s => addRow(s.name, s.note, s.coeff, s.hasTP, s.examNote, s.tpNote, s.examW, s.tpW));
+  }
+}
+
+window.onload = () => {
+  if(localStorage.getItem('universityGradesSubjects')) {
+    loadFromLocalStorage();
+  } else {
+    clearAll();
+  }
+};
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="theme-color" content="#006b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="حاسبة المعدل الجامعي الجزائري - حساب المعدل الفصلي مع تفصيل الامتحان والتطبيق TD/TP">
+<meta name="keywords" content="حاسبة المعدل, جامعة جزائرية, معدل جامعي, حساب النقاط, td tp">
+<meta name="author" content="طالب جزائري">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2103/2103645.png">
+<title>حاسبة المعدل الجامعي الجزائري</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --green: #006b35;
+    --green2: #00954a;
+    --green-light: #e8f5ee;
+    --red: #c0392b;
+    --gold: #d4a017;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --text: #1a202c;
+    --muted: #64748b;
+  }
+  body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px; }
+  .container { max-width: 740px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #006b35 0%, #009548 100%);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 18px rgba(0,107,53,0.25);
+  }
+  .flag { font-size: 2rem; flex-shrink: 0; }
+  header h1 { font-size: 1.3rem; font-weight: 900; color: #fff; }
+  header p { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
+
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+  .subject-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+
+  .card-main {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 10px 14px;
+    align-items: center;
+  }
+
+  .card-main input[type=text] { width: 100%; }
+  .card-main input[type=number] { width: 100%; text-align: center; }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus { border-color: var(--green2); box-shadow: 0 0 0 2px rgba(0,149,74,0.12); }
+  input[readonly] { background: var(--green-light); color: var(--green); font-weight: 700; cursor: default; }
+
+  .toggle-tp-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-family: 'Cairo', sans-serif;
+    padding: 6px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .toggle-tp-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+  .del-btn {
+    background: transparent; border: none; color: #ccc;
+    font-size: 1rem; cursor: pointer; padding: 5px 7px;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .del-btn:hover { color: var(--red); background: rgba(192,57,43,0.08); }
+
+  .tp-row {
+    display: none;
+    background: var(--blue-light);
+    border-top: 1px dashed #bfdbfe;
+    padding: 10px 14px;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tp-row.show { display: flex; }
+
+  .tp-row label { font-size: 0.78rem; color: var(--blue); font-weight: 700; white-space: nowrap; }
+
+  .tp-field { display: flex; align-items: center; gap: 6px; }
+  .tp-field input { width: 80px; }
+
+  .tp-separator { color: #94a3b8; font-size: 0.8rem; padding: 0 4px; }
+
+  .weight-info { font-size: 0.76rem; color: var(--muted); margin-right: auto; }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 0 14px 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .col-headers span { text-align: center; }
+  .col-headers span:first-child { text-align: right; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  .btn {
+    padding: 9px 20px; border-radius: 9px; border: none;
+    font-family: 'Cairo', sans-serif; font-size: 0.87rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: #005229; }
+  .btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-outline:hover { background: var(--green-light); }
+  .btn-clear { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  .result-card {
+    background: var(--surface);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,107,53,0.15);
+  }
+  .result-card.show { display: block; }
+
+  .result-top {
+    padding: 22px 24px;
+    text-align: center;
+    color: #fff;
+    transition: background 0.4s;
+  }
+  .res-label { font-size: 0.78rem; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .gpa-big { font-size: 3.6rem; font-weight: 900; line-height: 1; }
+  .out-of { font-size: 0.85rem; opacity: 0.7; }
+  .mention-badge {
+    display: inline-block; margin-top: 10px;
+    padding: 5px 20px; border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    font-weight: 700; font-size: 0.95rem;
+  }
+
+  .result-stats {
+    display: flex; justify-content: space-around;
+    padding: 16px 12px; flex-wrap: wrap; gap: 10px;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+  .stat-lbl { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+
+  .mention-table {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .mt-title { padding: 9px 14px; font-size: 0.78rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); background: #fafafa; }
+  .mt-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--border); font-size: 0.81rem; }
+  .mt-row:last-child { border-bottom: none; }
+  .mt-left { display: flex; align-items: center; gap: 8px; }
+  .mt-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .mt-range { color: var(--muted); font-size: 0.77rem; }
+  
+  @media (max-width: 560px) {
+    .card-main { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; padding: 8px 10px; }
+    .col-headers { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; }
+    .toggle-tp-btn { font-size: 0.65rem; padding: 4px 6px; }
+    .tp-field input { width: 65px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="flag">🇩🇿</div>
+    <div>
+      <h1>حاسبة المعدل الجامعي الجزائري</h1>
+      <p>نقطة على 20 — بإمكانية تفصيل نقطة الامتحان والتطبيق (TD/TP)</p>
+    </div>
+  </header>
+
+  <div class="col-headers">
+    <span>المادة / الوحدة</span>
+    <span>النقطة /20</span>
+    <span>المعامل</span>
+    <span style="font-size:0.72rem">تطبيق؟</span>
+    <span></span>
+  </div>
+
+  <div id="rows-container"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="addRow()">＋ إضافة مادة</button>
+    <button class="btn btn-outline" onclick="calculate()">حساب المعدل</button>
+    <button class="btn btn-clear" onclick="clearAll()">مسح الكل</button>
+    <button class="btn btn-clear" onclick="shareResult()" style="border-color:#2563eb; color:#2563eb;">📤 مشاركة النتيجة</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-top" id="result-top">
+      <div class="res-label">المعدل العام</div>
+      <div class="gpa-big" id="gpa-display">—</div>
+      <div class="out-of">من 20</div>
+      <span class="mention-badge" id="mention-badge">—</span>
+    </div>
+    <div class="result-stats">
+      <div class="stat"><div class="stat-val" id="stat-coeff">—</div><div class="stat-lbl">مجموع المعاملات</div></div>
+      <div class="stat"><div class="stat-val" id="stat-pts">—</div><div class="stat-lbl">مجموع النقاط المرجّحة</div></div>
+      <div class="stat"><div class="stat-val" id="stat-count">—</div><div class="stat-lbl">عدد المواد</div></div>
+      <div class="stat"><div class="stat-val" id="stat-status">—</div><div class="stat-lbl">النتيجة</div></div>
+    </div>
+  </div>
+
+  <div class="mention-table">
+    <div class="mt-title">التقديرات في الجامعة الجزائرية</div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#006b35"></div><span>ممتاز</span></div><span class="mt-range">16 — 20</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#2d9e5c"></div><span>جيد جداً</span></div><span class="mt-range">14 — 15.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#d4a017"></div><span>جيد</span></div><span class="mt-range">12 — 13.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#e07b2a"></div><span>مقبول</span></div><span class="mt-range">10 — 11.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#c0392b"></div><span>ضعيف / راسب</span></div><span class="mt-range">0 — 9.99</span></div>
+  </div>
+
+</div>
+
+<script>
+let rowId = 0;
+const DEFAULT_EXAM_W = 0.67;
+const DEFAULT_TP_W   = 0.33;
+
+function addRow(name='', note='', coeff=2, hasTP=false, examNote='', tpNote='', examW=DEFAULT_EXAM_W, tpW=DEFAULT_TP_W) {
+  const id = rowId++;
+  const container = document.getElementById('rows-container');
+  const card = document.createElement('div');
+  card.className = 'subject-card';
+  card.id = 'card-' + id;
+
+  card.innerHTML = `
+    <div class="card-main">
+      <input type="text" placeholder="مثال: رياضيات 1" value="${name.replace(/"/g, '&quot;')}">
+      <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${note}" class="note-input">
+      <input type="number" min="1" max="10" value="${coeff}" class="coeff-input">
+      <button class="toggle-tp-btn ${hasTP?'active':''}" onclick="toggleTP(${id})" title="إضافة نقطة التطبيق">
+        ${hasTP ? '📋 تطبيق' : '+ تطبيق'}
+      </button>
+      <button class="del-btn" onclick="deleteRow(${id})">✕</button>
+    </div>
+    <div class="tp-row ${hasTP?'show':''}" id="tp-${id}">
+      <label>تفصيل النقطة:</label>
+      <div class="tp-field">
+        <label style="color:#1d4ed8;font-size:0.77rem">امتحان</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${examNote}" class="exam-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${examW}" class="exam-w" style="width:58px">
+      </div>
+      <span class="tp-separator">+</span>
+      <div class="tp-field">
+        <label style="color:#0891b2;font-size:0.77rem">تطبيق (TD/TP)</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${tpNote}" class="tp-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${tpW}" class="tp-w" style="width:58px">
+      </div>
+      <span class="weight-info">المجموع = 1</span>
+    </div>
+  `;
+
+  const noteInput = card.querySelector('.note-input');
+  const examNoteInput = card.querySelector('.exam-note');
+  const tpNoteInput   = card.querySelector('.tp-note');
+  const examWInput    = card.querySelector('.exam-w');
+  const tpWInput      = card.querySelector('.tp-w');
+
+  function syncNote() {
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    const ew = parseFloat(examWInput?.value) || 0;
+    const tw = parseFloat(tpWInput?.value) || 0;
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+      noteInput.style.background = '#e8f5ee';
+    }
+  }
+
+  if (examNoteInput && tpNoteInput) {
+    examNoteInput.addEventListener('input', syncNote);
+    tpNoteInput.addEventListener('input', syncNote);
+    examWInput.addEventListener('input', syncNote);
+    tpWInput.addEventListener('input', syncNote);
+  }
+
+  if (hasTP) {
+    noteInput.setAttribute('readonly', true);
+    if (examNote || tpNote) syncNote();
+  }
+
+  container.appendChild(card);
+  saveToLocalStorage();
+}
+
+function toggleTP(id) {
+  const card  = document.getElementById('card-' + id);
+  if(!card) return;
+  const tpRow = document.getElementById('tp-' + id);
+  const btn   = card.querySelector('.toggle-tp-btn');
+  const noteInput = card.querySelector('.note-input');
+  const isOpen = tpRow.classList.contains('show');
+
+  if (isOpen) {
+    tpRow.classList.remove('show');
+    btn.classList.remove('active');
+    btn.textContent = '+ تطبيق';
+    noteInput.removeAttribute('readonly');
+    noteInput.style.background = '';
+  } else {
+    tpRow.classList.add('show');
+    btn.classList.add('active');
+    btn.textContent = '📋 تطبيق';
+    noteInput.setAttribute('readonly', true);
+    noteInput.style.background = '#e8f5ee';
+    const examNoteInput = card.querySelector('.exam-note');
+    const tpNoteInput   = card.querySelector('.tp-note');
+    const examWInput    = card.querySelector('.exam-w');
+    const tpWInput      = card.querySelector('.tp-w');
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      const ew = parseFloat(examWInput?.value) || DEFAULT_EXAM_W;
+      const tw = parseFloat(tpWInput?.value)   || DEFAULT_TP_W;
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+    }
+  }
+  saveToLocalStorage();
+}
+
+function deleteRow(id) {
+  const el = document.getElementById('card-' + id);
+  if (el) el.remove();
+  saveToLocalStorage();
+}
+
+function clearAll() {
+  document.getElementById('rows-container').innerHTML = '';
+  document.getElementById('result-card').classList.remove('show');
+  rowId = 0;
+  addRow('رياضيات', '13.5', 3, false);
+  addRow('فيزياء', '11', 2, false);
+  addRow('برمجة', '', 3, true, '14', '12', 0.7, 0.3);
+  saveToLocalStorage();
+}
+
+function getMention(avg) {
+  if (avg >= 16) return ['ممتاز',       '#006b35'];
+  if (avg >= 14) return ['جيد جداً',    '#2d9e5c'];
+  if (avg >= 12) return ['جيد',         '#d4a017'];
+  if (avg >= 10) return ['مقبول',       '#e07b2a'];
+  return              ['ضعيف / راسب',  '#c0392b'];
+}
+
+function calculate() {
+  const cards = document.querySelectorAll('.subject-card');
+  if (!cards.length) { alert('الرجاء إضافة مادة واحدة على الأقل'); return; }
+
+  let totalW = 0, totalCoeff = 0, count = 0;
+
+  for (const card of cards) {
+    const noteVal  = parseFloat(card.querySelector('.note-input').value);
+    const coeffVal = parseFloat(card.querySelector('.coeff-input').value);
+    if (isNaN(noteVal) || isNaN(coeffVal)) continue;
+    if (noteVal < 0 || noteVal > 20) { alert('تأكد أن النقاط بين 0 و 20'); return; }
+    totalW     += noteVal * coeffVal;
+    totalCoeff += coeffVal;
+    count++;
+  }
+
+  if (totalCoeff === 0) { alert('الرجاء إدخال النقاط والمعاملات'); return; }
+
+  const avg = totalW / totalCoeff;
+  const [mention, color] = getMention(avg);
+  const passed = avg >= 10;
+
+  document.getElementById('gpa-display').textContent   = avg.toFixed(2);
+  document.getElementById('result-top').style.background = color;
+
+  const badge = document.getElementById('mention-badge');
+  badge.textContent = mention;
+
+  document.getElementById('stat-coeff').textContent  = totalCoeff;
+  document.getElementById('stat-pts').textContent    = totalW.toFixed(2);
+  document.getElementById('stat-count').textContent  = count;
+
+  const statusEl = document.getElementById('stat-status');
+  statusEl.textContent = passed ? '✓ ناجح' : '✗ راسب';
+  statusEl.style.color  = passed ? '#006b35' : '#c0392b';
+
+  document.getElementById('result-card').classList.add('show');
+  saveToLocalStorage();
+}
+
+function shareResult() {
+  const avg = document.getElementById('gpa-display').innerText;
+  const mention = document.getElementById('mention-badge').innerText;
+  if(avg === '—') { alert('الرجاء حساب المعدل أولاً'); return; }
+  const text = `🎓 معدلي الجامعي: ${avg} / 20\n📖 التقدير: ${mention}\n—— حاسبة المعدل الجزائري ——`;
+  if(navigator.share) {
+    navigator.share({ title: 'نتيجتي في الجامعة', text: text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('تم نسخ النتيجة إلى الحافظة 📋');
+  }
+}
+
+function saveToLocalStorage() {
+  const subjects = [];
+  document.querySelectorAll('.subject-card').forEach(card => {
+    const hasTP = card.querySelector('.tp-row.show') !== null;
+    const examNote = hasTP ? (card.querySelector('.exam-note')?.value || '') : '';
+    const tpNote = hasTP ? (card.querySelector('.tp-note')?.value || '') : '';
+    const examW = hasTP ? (card.querySelector('.exam-w')?.value || DEFAULT_EXAM_W) : DEFAULT_EXAM_W;
+    const tpW = hasTP ? (card.querySelector('.tp-w')?.value || DEFAULT_TP_W) : DEFAULT_TP_W;
+    subjects.push({
+      name: card.querySelector('.card-main input[type="text"]').value,
+      note: card.querySelector('.note-input').value,
+      coeff: card.querySelector('.coeff-input').value,
+      hasTP: hasTP,
+      examNote: examNote,
+      tpNote: tpNote,
+      examW: examW,
+      tpW: tpW
+    });
+  });
+  localStorage.setItem('universityGradesSubjects', JSON.stringify(subjects));
+}
+
+function loadFromLocalStorage() {
+  const saved = localStorage.getItem('universityGradesSubjects');
+  if(saved && saved.length > 2) {
+    const subjects = JSON.parse(saved);
+    document.getElementById('rows-container').innerHTML = '';
+    rowId = 0;
+    subjects.forEach(s => addRow(s.name, s.note, s.coeff, s.hasTP, s.examNote, s.tpNote, s.examW, s.tpW));
+  }
+}
+
+window.onload = () => {
+  if(localStorage.getItem('universityGradesSubjects')) {
+    loadFromLocalStorage();
+  } else {
+    clearAll();
+  }
+};
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="theme-color" content="#006b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="حاسبة المعدل الجامعي الجزائري - حساب المعدل الفصلي مع تفصيل الامتحان والتطبيق TD/TP">
+<meta name="keywords" content="حاسبة المعدل, جامعة جزائرية, معدل جامعي, حساب النقاط, td tp">
+<meta name="author" content="طالب جزائري">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2103/2103645.png">
+<title>حاسبة المعدل الجامعي الجزائري</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --green: #006b35;
+    --green2: #00954a;
+    --green-light: #e8f5ee;
+    --red: #c0392b;
+    --gold: #d4a017;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --text: #1a202c;
+    --muted: #64748b;
+  }
+  body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px; }
+  .container { max-width: 740px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #006b35 0%, #009548 100%);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 18px rgba(0,107,53,0.25);
+  }
+  .flag { font-size: 2rem; flex-shrink: 0; }
+  header h1 { font-size: 1.3rem; font-weight: 900; color: #fff; }
+  header p { color: rgba(255,255,255,0.72); font-size: 0.8rem; margin-top: 2px; }
+
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+  .subject-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.09); }
+
+  .card-main {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 10px 14px;
+    align-items: center;
+  }
+
+  .card-main input[type=text] { width: 100%; }
+  .card-main input[type=number] { width: 100%; text-align: center; }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.83rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus { border-color: var(--green2); box-shadow: 0 0 0 2px rgba(0,149,74,0.12); }
+  input[readonly] { background: var(--green-light); color: var(--green); font-weight: 700; cursor: default; }
+
+  .toggle-tp-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-family: 'Cairo', sans-serif;
+    padding: 6px 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .toggle-tp-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+  .del-btn {
+    background: transparent; border: none; color: #ccc;
+    font-size: 1rem; cursor: pointer; padding: 5px 7px;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .del-btn:hover { color: var(--red); background: rgba(192,57,43,0.08); }
+
+  .tp-row {
+    display: none;
+    background: var(--blue-light);
+    border-top: 1px dashed #bfdbfe;
+    padding: 10px 14px;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tp-row.show { display: flex; }
+
+  .tp-row label { font-size: 0.78rem; color: var(--blue); font-weight: 700; white-space: nowrap; }
+
+  .tp-field { display: flex; align-items: center; gap: 6px; }
+  .tp-field input { width: 80px; }
+
+  .tp-separator { color: #94a3b8; font-size: 0.8rem; padding: 0 4px; }
+
+  .weight-info { font-size: 0.76rem; color: var(--muted); margin-right: auto; }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 82px 72px auto auto;
+    gap: 8px;
+    padding: 0 14px 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .col-headers span { text-align: center; }
+  .col-headers span:first-child { text-align: right; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  .btn {
+    padding: 9px 20px; border-radius: 9px; border: none;
+    font-family: 'Cairo', sans-serif; font-size: 0.87rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: #005229; }
+  .btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+  .btn-outline:hover { background: var(--green-light); }
+  .btn-clear { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  .result-card {
+    background: var(--surface);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,107,53,0.15);
+  }
+  .result-card.show { display: block; }
+
+  .result-top {
+    padding: 22px 24px;
+    text-align: center;
+    color: #fff;
+    transition: background 0.4s;
+  }
+  .res-label { font-size: 0.78rem; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .gpa-big { font-size: 3.6rem; font-weight: 900; line-height: 1; }
+  .out-of { font-size: 0.85rem; opacity: 0.7; }
+  .mention-badge {
+    display: inline-block; margin-top: 10px;
+    padding: 5px 20px; border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    font-weight: 700; font-size: 0.95rem;
+  }
+
+  .result-stats {
+    display: flex; justify-content: space-around;
+    padding: 16px 12px; flex-wrap: wrap; gap: 10px;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+  .stat-lbl { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+
+  .mention-table {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .mt-title { padding: 9px 14px; font-size: 0.78rem; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border); background: #fafafa; }
+  .mt-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; border-bottom: 1px solid var(--border); font-size: 0.81rem; }
+  .mt-row:last-child { border-bottom: none; }
+  .mt-left { display: flex; align-items: center; gap: 8px; }
+  .mt-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .mt-range { color: var(--muted); font-size: 0.77rem; }
+  
+  @media (max-width: 560px) {
+    .card-main { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; padding: 8px 10px; }
+    .col-headers { grid-template-columns: 1fr 70px 65px auto 28px; gap: 5px; }
+    .toggle-tp-btn { font-size: 0.65rem; padding: 4px 6px; }
+    .tp-field input { width: 65px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="flag">🇩🇿</div>
+    <div>
+      <h1>حاسبة المعدل الجامعي الجزائري</h1>
+      <p>نقطة على 20 — بإمكانية تفصيل نقطة الامتحان والتطبيق (TD/TP)</p>
+    </div>
+  </header>
+
+  <div class="col-headers">
+    <span>المادة / الوحدة</span>
+    <span>النقطة /20</span>
+    <span>المعامل</span>
+    <span style="font-size:0.72rem">تطبيق؟</span>
+    <span></span>
+  </div>
+
+  <div id="rows-container"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="addRow()">＋ إضافة مادة</button>
+    <button class="btn btn-outline" onclick="calculate()">حساب المعدل</button>
+    <button class="btn btn-clear" onclick="clearAll()">مسح الكل</button>
+    <button class="btn btn-clear" onclick="shareResult()" style="border-color:#2563eb; color:#2563eb;">📤 مشاركة النتيجة</button>
+  </div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-top" id="result-top">
+      <div class="res-label">المعدل العام</div>
+      <div class="gpa-big" id="gpa-display">—</div>
+      <div class="out-of">من 20</div>
+      <span class="mention-badge" id="mention-badge">—</span>
+    </div>
+    <div class="result-stats">
+      <div class="stat"><div class="stat-val" id="stat-coeff">—</div><div class="stat-lbl">مجموع المعاملات</div></div>
+      <div class="stat"><div class="stat-val" id="stat-pts">—</div><div class="stat-lbl">مجموع النقاط المرجّحة</div></div>
+      <div class="stat"><div class="stat-val" id="stat-count">—</div><div class="stat-lbl">عدد المواد</div></div>
+      <div class="stat"><div class="stat-val" id="stat-status">—</div><div class="stat-lbl">النتيجة</div></div>
+    </div>
+  </div>
+
+  <div class="mention-table">
+    <div class="mt-title">التقديرات في الجامعة الجزائرية</div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#006b35"></div><span>ممتاز</span></div><span class="mt-range">16 — 20</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#2d9e5c"></div><span>جيد جداً</span></div><span class="mt-range">14 — 15.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#d4a017"></div><span>جيد</span></div><span class="mt-range">12 — 13.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#e07b2a"></div><span>مقبول</span></div><span class="mt-range">10 — 11.99</span></div>
+    <div class="mt-row"><div class="mt-left"><div class="mt-dot" style="background:#c0392b"></div><span>ضعيف / راسب</span></div><span class="mt-range">0 — 9.99</span></div>
+  </div>
+
+</div>
+
+<script>
+let rowId = 0;
+const DEFAULT_EXAM_W = 0.67;
+const DEFAULT_TP_W   = 0.33;
+
+function addRow(name='', note='', coeff=2, hasTP=false, examNote='', tpNote='', examW=DEFAULT_EXAM_W, tpW=DEFAULT_TP_W) {
+  const id = rowId++;
+  const container = document.getElementById('rows-container');
+  const card = document.createElement('div');
+  card.className = 'subject-card';
+  card.id = 'card-' + id;
+
+  card.innerHTML = `
+    <div class="card-main">
+      <input type="text" placeholder="مثال: رياضيات 1" value="${name.replace(/"/g, '&quot;')}">
+      <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${note}" class="note-input">
+      <input type="number" min="1" max="10" value="${coeff}" class="coeff-input">
+      <button class="toggle-tp-btn ${hasTP?'active':''}" onclick="toggleTP(${id})" title="إضافة نقطة التطبيق">
+        ${hasTP ? '📋 تطبيق' : '+ تطبيق'}
+      </button>
+      <button class="del-btn" onclick="deleteRow(${id})">✕</button>
+    </div>
+    <div class="tp-row ${hasTP?'show':''}" id="tp-${id}">
+      <label>تفصيل النقطة:</label>
+      <div class="tp-field">
+        <label style="color:#1d4ed8;font-size:0.77rem">امتحان</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${examNote}" class="exam-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${examW}" class="exam-w" style="width:58px">
+      </div>
+      <span class="tp-separator">+</span>
+      <div class="tp-field">
+        <label style="color:#0891b2;font-size:0.77rem">تطبيق (TD/TP)</label>
+        <input type="number" min="0" max="20" step="0.25" placeholder="0–20" value="${tpNote}" class="tp-note">
+      </div>
+      <div class="tp-field">
+        <label style="color:#0369a1;font-size:0.77rem">وزنه</label>
+        <input type="number" min="0" max="1" step="0.01" value="${tpW}" class="tp-w" style="width:58px">
+      </div>
+      <span class="weight-info">المجموع = 1</span>
+    </div>
+  `;
+
+  const noteInput = card.querySelector('.note-input');
+  const examNoteInput = card.querySelector('.exam-note');
+  const tpNoteInput   = card.querySelector('.tp-note');
+  const examWInput    = card.querySelector('.exam-w');
+  const tpWInput      = card.querySelector('.tp-w');
+
+  function syncNote() {
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    const ew = parseFloat(examWInput?.value) || 0;
+    const tw = parseFloat(tpWInput?.value) || 0;
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+      noteInput.style.background = '#e8f5ee';
+    }
+  }
+
+  if (examNoteInput && tpNoteInput) {
+    examNoteInput.addEventListener('input', syncNote);
+    tpNoteInput.addEventListener('input', syncNote);
+    examWInput.addEventListener('input', syncNote);
+    tpWInput.addEventListener('input', syncNote);
+  }
+
+  if (hasTP) {
+    noteInput.setAttribute('readonly', true);
+    if (examNote || tpNote) syncNote();
+  }
+
+  container.appendChild(card);
+  saveToLocalStorage();
+}
+
+function toggleTP(id) {
+  const card  = document.getElementById('card-' + id);
+  if(!card) return;
+  const tpRow = document.getElementById('tp-' + id);
+  const btn   = card.querySelector('.toggle-tp-btn');
+  const noteInput = card.querySelector('.note-input');
+  const isOpen = tpRow.classList.contains('show');
+
+  if (isOpen) {
+    tpRow.classList.remove('show');
+    btn.classList.remove('active');
+    btn.textContent = '+ تطبيق';
+    noteInput.removeAttribute('readonly');
+    noteInput.style.background = '';
+  } else {
+    tpRow.classList.add('show');
+    btn.classList.add('active');
+    btn.textContent = '📋 تطبيق';
+    noteInput.setAttribute('readonly', true);
+    noteInput.style.background = '#e8f5ee';
+    const examNoteInput = card.querySelector('.exam-note');
+    const tpNoteInput   = card.querySelector('.tp-note');
+    const examWInput    = card.querySelector('.exam-w');
+    const tpWInput      = card.querySelector('.tp-w');
+    const e = parseFloat(examNoteInput?.value);
+    const t = parseFloat(tpNoteInput?.value);
+    if (!isNaN(e) && !isNaN(t) && examNoteInput && tpNoteInput) {
+      const ew = parseFloat(examWInput?.value) || DEFAULT_EXAM_W;
+      const tw = parseFloat(tpWInput?.value)   || DEFAULT_TP_W;
+      noteInput.value = (e * ew + t * tw).toFixed(2);
+    }
+  }
+  saveToLocalStorage();
+}
+
+function deleteRow(id) {
+  const el = document.getElementById('card-' + id);
+  if (el) el.remove();
+  saveToLocalStorage();
+}
+
+function clearAll() {
+  document.getElementById('rows-container').innerHTML = '';
+  document.getElementById('result-card').classList.remove('show');
+  rowId = 0;
+  addRow('رياضيات', '13.5', 3, false);
+  addRow('فيزياء', '11', 2, false);
+  addRow('برمجة', '', 3, true, '14', '12', 0.7, 0.3);
+  saveToLocalStorage();
+}
+
+function getMention(avg) {
+  if (avg >= 16) return ['ممتاز',       '#006b35'];
+  if (avg >= 14) return ['جيد جداً',    '#2d9e5c'];
+  if (avg >= 12) return ['جيد',         '#d4a017'];
+  if (avg >= 10) return ['مقبول',       '#e07b2a'];
+  return              ['ضعيف / راسب',  '#c0392b'];
+}
+
+function calculate() {
+  const cards = document.querySelectorAll('.subject-card');
+  if (!cards.length) { alert('الرجاء إضافة مادة واحدة على الأقل'); return; }
+
+  let totalW = 0, totalCoeff = 0, count = 0;
+
+  for (const card of cards) {
+    const noteVal  = parseFloat(card.querySelector('.note-input').value);
+    const coeffVal = parseFloat(card.querySelector('.coeff-input').value);
+    if (isNaN(noteVal) || isNaN(coeffVal)) continue;
+    if (noteVal < 0 || noteVal > 20) { alert('تأكد أن النقاط بين 0 و 20'); return; }
+    totalW     += noteVal * coeffVal;
+    totalCoeff += coeffVal;
+    count++;
+  }
+
+  if (totalCoeff === 0) { alert('الرجاء إدخال النقاط والمعاملات'); return; }
+
+  const avg = totalW / totalCoeff;
+  const [mention, color] = getMention(avg);
+  const passed = avg >= 10;
+
+  document.getElementById('gpa-display').textContent   = avg.toFixed(2);
+  document.getElementById('result-top').style.background = color;
+
+  const badge = document.getElementById('mention-badge');
+  badge.textContent = mention;
+
+  document.getElementById('stat-coeff').textContent  = totalCoeff;
+  document.getElementById('stat-pts').textContent    = totalW.toFixed(2);
+  document.getElementById('stat-count').textContent  = count;
+
+  const statusEl = document.getElementById('stat-status');
+  statusEl.textContent = passed ? '✓ ناجح' : '✗ راسب';
+  statusEl.style.color  = passed ? '#006b35' : '#c0392b';
+
+  document.getElementById('result-card').classList.add('show');
+  saveToLocalStorage();
+}
+
+function shareResult() {
+  const avg = document.getElementById('gpa-display').innerText;
+  const mention = document.getElementById('mention-badge').innerText;
+  if(avg === '—') { alert('الرجاء حساب المعدل أولاً'); return; }
+  const text = `🎓 معدلي الجامعي: ${avg} / 20\n📖 التقدير: ${mention}\n—— حاسبة المعدل الجزائري ——`;
+  if(navigator.share) {
+    navigator.share({ title: 'نتيجتي في الجامعة', text: text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('تم نسخ النتيجة إلى الحافظة 📋');
+  }
+}
+
+function saveToLocalStorage() {
+  const subjects = [];
+  document.querySelectorAll('.subject-card').forEach(card => {
+    const hasTP = card.querySelector('.tp-row.show') !== null;
+    const examNote = hasTP ? (card.querySelector('.exam-note')?.value || '') : '';
+    const tpNote = hasTP ? (card.querySelector('.tp-note')?.value || '') : '';
+    const examW = hasTP ? (card.querySelector('.exam-w')?.value || DEFAULT_EXAM_W) : DEFAULT_EXAM_W;
+    const tpW = hasTP ? (card.querySelector('.tp-w')?.value || DEFAULT_TP_W) : DEFAULT_TP_W;
+    subjects.push({
+      name: card.querySelector('.card-main input[type="text"]').value,
+      note: card.querySelector('.note-input').value,
+      coeff: card.querySelector('.coeff-input').value,
+      hasTP: hasTP,
+      examNote: examNote,
+      tpNote: tpNote,
+      examW: examW,
+      tpW: tpW
+    });
+  });
+  localStorage.setItem('universityGradesSubjects', JSON.stringify(subjects));
+}
+
+function loadFromLocalStorage() {
+  const saved = localStorage.getItem('universityGradesSubjects');
+  if(saved && saved.length > 2) {
+    const subjects = JSON.parse(saved);
+    document.getElementById('rows-container').innerHTML = '';
+    rowId = 0;
+    subjects.forEach(s => addRow(s.name, s.note, s.coeff, s.hasTP, s.examNote, s.tpNote, s.examW, s.tpW));
+  }
+}
+
+window.onload = () => {
+  if(localStorage.getItem('universityGradesSubjects')) {
+    loadFromLocalStorage();
+  } else {
+    clearAll();
+  }
+};
+</script>
+</body>
+</html>
